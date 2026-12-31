@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060b1f">
+<meta name="theme-color" content="#3b1832">
 <meta name="robots" content="noindex, nofollow">
 <title>Для тебя…</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Marck+Script&display=swap" rel="stylesheet">
@@ -23,11 +23,11 @@ const LETTER = `
 /* ======================================== */
 </script>
 <style>
-:root{--night:#060b1f;--deep:#101a44;--moon:#eef0fb;--mist:#a9b2d8;--glow:#f3d9a4}
+:root{--night:#24101f;--deep:#542744;--moon:#fff4f8;--mist:#f0cbd9;--glow:#ffd6e5}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night);color-scheme:dark}
 body{font-family:"Cormorant Garamond",Georgia,serif;color:var(--moon);min-height:100vh;
-  background:radial-gradient(120% 70% at 50% 110%,#23306b 0,var(--deep) 35%,var(--night) 75%) fixed;-webkit-font-smoothing:antialiased}
+  background:radial-gradient(120% 75% at 50% 110%,#a85b82 0,#6e365c 34%,#351a32 72%,#1d1020 100%) fixed;-webkit-font-smoothing:antialiased}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;z-index:1}
 section{display:none;min-height:100vh;min-height:100svh;flex-direction:column;align-items:center;justify-content:center;text-align:center;
@@ -40,7 +40,7 @@ h2{font-size:clamp(1.9rem,8vw,3rem);font-style:italic}
 p{font-size:1.35rem;line-height:1.6;color:var(--mist);max-width:30em}
 h1+p,h2+p{margin-top:22px}
 button{margin-top:44px;font:500 1.3rem "Cormorant Garamond",Georgia,serif;color:var(--moon);min-height:54px;padding:12px 38px;
-  border:1px solid rgba(243,217,164,.55);border-radius:40px;background:rgba(243,217,164,.08);box-shadow:0 0 30px rgba(243,217,164,.18);
+  border:1px solid rgba(255,214,229,.62);border-radius:40px;background:rgba(255,214,229,.12);box-shadow:0 0 30px rgba(255,173,207,.2);
   cursor:pointer;transition:opacity 1s,transform .2s,background .3s}
 button:active{transform:scale(.96);background:rgba(243,217,164,.2)}
 button:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
@@ -75,16 +75,61 @@ video{display:block;width:100%;max-height:62vh}
 
 #musicToggle{position:fixed;z-index:5;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
   width:48px;height:48px;min-height:48px;margin:0;padding:0;border:1px solid rgba(243,217,164,.42);border-radius:50%;
-  display:grid;place-items:center;background:rgba(9,15,39,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:grid;place-items:center;background:rgba(54,22,47,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   box-shadow:0 0 24px rgba(120,145,255,.16);font:1.15rem system-ui,sans-serif;color:var(--glow)}
 #musicToggle:active{transform:scale(.94)}
 #musicToggle[aria-pressed="true"]{box-shadow:0 0 25px rgba(243,217,164,.28)}
 @media (prefers-reduced-motion:reduce){.pair,.pair i{animation:none}.l{filter:none;transform:none}}
+
+/* Розовая зимняя атмосфера */
+body::before{
+  content:"";position:fixed;z-index:0;top:0;left:0;right:0;height:90px;pointer-events:none;
+  background:radial-gradient(circle at 5% 28%,#ffe4a8 0 2px,transparent 4px),
+    radial-gradient(circle at 18% 55%,#ffd1e1 0 3px,transparent 6px),
+    radial-gradient(circle at 34% 20%,#fff0c9 0 2px,transparent 5px),
+    radial-gradient(circle at 51% 48%,#ffd1e1 0 3px,transparent 6px),
+    radial-gradient(circle at 68% 18%,#fff0c9 0 2px,transparent 5px),
+    radial-gradient(circle at 84% 52%,#ffd1e1 0 3px,transparent 6px),
+    radial-gradient(circle at 96% 22%,#fff0c9 0 2px,transparent 5px);
+  filter:drop-shadow(0 0 8px rgba(255,208,225,.8));opacity:.9
+}
+body::after{
+  content:"";position:fixed;z-index:0;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0,rgba(255,198,220,.13),transparent 55%),
+    radial-gradient(ellipse at 0 100%,rgba(255,160,200,.12),transparent 50%);
+}
+#sky{z-index:0}
+main{z-index:1}
+#memories{justify-content:flex-start;padding-top:calc(58px + env(safe-area-inset-top))}
+#memories h2{margin-bottom:10px}
+.gallery-intro{margin:0 auto 20px;font-size:1.15rem}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:620px;margin-top:12px}
+.gallery figure{position:relative;overflow:hidden;border-radius:17px;border:1px solid rgba(255,220,235,.35);
+  background:rgba(255,235,244,.1);box-shadow:0 8px 26px rgba(20,5,20,.25);aspect-ratio:3/4}
+.gallery figure:nth-child(3n){aspect-ratio:4/5}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.gallery figure:active img{transform:scale(1.035)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 10px;
+  color:#fff5f8;font-size:1.05rem;text-align:center;background:linear-gradient(transparent,rgba(25,8,22,.72))}
+.gallery button{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.gallery button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#photoViewer{position:fixed;z-index:10;inset:0;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(15,5,15,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#photoViewer.open{display:flex}
+#photoViewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:14px;box-shadow:0 12px 50px #0008}
+#closeViewer{position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;width:46px;height:46px;min-height:46px;
+  margin:0;padding:0;border-radius:50%;font:24px system-ui;background:rgba(255,230,240,.15);border-color:#ffffff66}
+@media(min-width:600px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <button id="musicToggle" type="button" aria-label="Включить музыку" aria-pressed="false" title="Музыка">♫</button>
+<div id="photoViewer" role="dialog" aria-modal="true" aria-label="Фотография">
+  <button id="closeViewer" type="button" aria-label="Закрыть фотографию">×</button>
+  <img id="viewerImage" alt="Увеличенная фотография">
+</div>
 <main>
   <section id="start">
     <div class="pair" aria-hidden="true"><i></i><i></i></div>
@@ -100,6 +145,20 @@ video{display:block;width:100%;max-height:62vh}
 
   <section id="letter">
     <div id="text"></div>
+    <button data-go="memories">Дальше ❤️</button>
+  </section>
+
+  <section id="memories">
+    <h2>Наши моменты ❤️</h2>
+    <p class="gallery-intro">Каждая фотография — маленькая часть нашей истории</p>
+    <div class="gallery">
+      <figure><img src="photos/01.jpg" alt="Камила с котиком" loading="lazy"><figcaption>Ты и твоя нежность</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
+      <figure><img src="photos/02.jpg" alt="Мы зимой вместе" loading="lazy"><figcaption>Наш зимний вечер</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
+      <figure><img src="photos/03.jpg" alt="Портрет Камилы" loading="lazy"><figcaption>Моя красивая девочка</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
+      <figure><img src="photos/04.jpg" alt="Моё фото" loading="lazy"><figcaption>Это я — твой</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
+      <figure><img src="photos/05.jpg" alt="Наше совместное фото" loading="lazy"><figcaption>Рядом с тобой</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
+      <figure><img src="photos/06.jpg" alt="Моё фото" loading="lazy"><figcaption>И снова я, с мыслями о тебе</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
+    </div>
     <button data-go="hug">Дальше ❤️</button>
   </section>
 
@@ -308,39 +367,76 @@ $("watch").onclick = () => {
   go("cinema");
 };
 
-// Звёздное небо
+// Падающие сердечки и редкие снежинки вместо звёзд
 const c = $("sky"), x = c.getContext("2d");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let W, H, stars;
+let W, H, particles;
+function heartPath(ctx, px, py, size) {
+  ctx.beginPath();
+  ctx.moveTo(px, py + size * .32);
+  ctx.bezierCurveTo(px - size * .95, py - size * .35, px - size * .5, py - size * .95, px, py - size * .42);
+  ctx.bezierCurveTo(px + size * .5, py - size * .95, px + size * .95, py - size * .35, px, py + size * .32);
+  ctx.closePath();
+}
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2);
   if (W === innerWidth && Math.abs(H - innerHeight) < 120) return;
   W = innerWidth; H = innerHeight;
   c.width = W * d; c.height = H * d;
   x.setTransform(d, 0, 0, d, 0, 0);
-  stars = Array.from({length: 170}, (_, i) => ({
+  particles = Array.from({length: 42}, (_, i) => ({
     x: Math.random() * W, y: Math.random() * H,
-    r: i < 18 ? 1.6 + Math.random() : .3 + Math.random() * .9,
-    p: Math.random() * 7, v: i < 18 ? .12 + Math.random() * .2 : .015
+    size: i < 25 ? 5 + Math.random() * 8 : 1 + Math.random() * 2,
+    speed: i < 25 ? .22 + Math.random() * .42 : .18 + Math.random() * .35,
+    drift: (Math.random() - .5) * .35, phase: Math.random() * 7,
+    heart: i < 25, alpha: .22 + Math.random() * .48
   }));
   if (still) draw(0);
 }
 function draw(t) {
   x.clearRect(0, 0, W, H);
-  stars.forEach((s, i) => {
-    s.y -= s.v;
-    if (s.y < -5) s.y = H + 5;
-    x.globalAlpha = .35 + .6 * Math.abs(Math.sin(t / 1600 + s.p));
-    x.fillStyle = i < 18 ? "#f3d9a4" : "#dfe6ff";
-    x.shadowColor = x.fillStyle;
-    x.shadowBlur = i < 18 ? 14 : 0;
-    x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill();
+  particles.forEach(p => {
+    p.y += p.speed;
+    p.x += p.drift + Math.sin(t / 1800 + p.phase) * .18;
+    if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+    if (p.x < -20) p.x = W + 10;
+    if (p.x > W + 20) p.x = -10;
+    x.globalAlpha = p.alpha * (.78 + .22 * Math.sin(t / 1300 + p.phase));
+    if (p.heart) {
+      x.save();
+      x.translate(p.x, p.y);
+      x.rotate(Math.sin(t / 2200 + p.phase) * .18);
+      x.fillStyle = ["#ffd3e4", "#ffb9d2", "#ffe7ef", "#f7a9c7"][Math.floor(p.phase * 10) % 4];
+      x.shadowColor = "#ffb8d5"; x.shadowBlur = 12;
+      heartPath(x, 0, 0, p.size);
+      x.fill();
+      x.restore();
+    } else {
+      x.fillStyle = "#fff4fa";
+      x.shadowColor = "#fff"; x.shadowBlur = 5;
+      x.beginPath(); x.arc(p.x, p.y, p.size, 0, Math.PI * 2); x.fill();
+    }
   });
+  x.globalAlpha = 1; x.shadowBlur = 0;
   if (!still) requestAnimationFrame(draw);
 }
 addEventListener("resize", resize);
 resize();
 if (!still) requestAnimationFrame(draw);
+
+// Просмотр фотографий по нажатию
+const viewer = $("photoViewer"), viewerImage = $("viewerImage");
+document.querySelectorAll(".gallery figure").forEach(figure => {
+  figure.querySelector("button").addEventListener("click", () => {
+    viewerImage.src = figure.querySelector("img").src;
+    viewerImage.alt = figure.querySelector("img").alt;
+    viewer.classList.add("open");
+  });
+});
+function closeViewer(){ viewer.classList.remove("open"); viewerImage.removeAttribute("src"); }
+$("closeViewer").addEventListener("click", closeViewer);
+viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
 </script>
 </body>
 </html>
