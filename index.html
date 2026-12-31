@@ -100,36 +100,12 @@ body::after{
 }
 #sky{z-index:0}
 main{z-index:1}
-#memories{justify-content:flex-start;padding-top:calc(58px + env(safe-area-inset-top))}
-#memories h2{margin-bottom:10px}
-.gallery-intro{margin:0 auto 20px;font-size:1.15rem}
-.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:620px;margin-top:12px}
-.gallery figure{position:relative;overflow:hidden;border-radius:17px;border:1px solid rgba(255,220,235,.35);
-  background:rgba(255,235,244,.1);box-shadow:0 8px 26px rgba(20,5,20,.25);aspect-ratio:3/4}
-.gallery figure:nth-child(3n){aspect-ratio:4/5}
-.gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.gallery figure:active img{transform:scale(1.035)}
-.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 10px;
-  color:#fff5f8;font-size:1.05rem;text-align:center;background:linear-gradient(transparent,rgba(25,8,22,.72))}
-.gallery button{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.gallery button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-#photoViewer{position:fixed;z-index:10;inset:0;display:none;align-items:center;justify-content:center;padding:24px;
-  background:rgba(15,5,15,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#photoViewer.open{display:flex}
-#photoViewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:14px;box-shadow:0 12px 50px #0008}
-#closeViewer{position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;width:46px;height:46px;min-height:46px;
-  margin:0;padding:0;border-radius:50%;font:24px system-ui;background:rgba(255,230,240,.15);border-color:#ffffff66}
-@media(min-width:600px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <button id="musicToggle" type="button" aria-label="Включить музыку" aria-pressed="false" title="Музыка">♫</button>
-<div id="photoViewer" role="dialog" aria-modal="true" aria-label="Фотография">
-  <button id="closeViewer" type="button" aria-label="Закрыть фотографию">×</button>
-  <img id="viewerImage" alt="Увеличенная фотография">
-</div>
 <main>
   <section id="start">
     <div class="pair" aria-hidden="true"><i></i><i></i></div>
@@ -145,22 +121,9 @@ main{z-index:1}
 
   <section id="letter">
     <div id="text"></div>
-    <button data-go="memories">Дальше ❤️</button>
-  </section>
-
-  <section id="memories">
-    <h2>Наши моменты ❤️</h2>
-    <p class="gallery-intro">Каждая фотография — маленькая часть нашей истории</p>
-    <div class="gallery">
-      <figure><img src="photos/01.jpg" alt="Камила с котиком" loading="lazy"><figcaption>Ты и твоя нежность</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
-      <figure><img src="photos/02.jpg" alt="Мы зимой вместе" loading="lazy"><figcaption>Наш зимний вечер</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
-      <figure><img src="photos/03.jpg" alt="Портрет Камилы" loading="lazy"><figcaption>Моя красивая девочка</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
-      <figure><img src="photos/04.jpg" alt="Моё фото" loading="lazy"><figcaption>Это я — твой</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
-      <figure><img src="photos/05.jpg" alt="Наше совместное фото" loading="lazy"><figcaption>Рядом с тобой</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
-      <figure><img src="photos/06.jpg" alt="Моё фото" loading="lazy"><figcaption>И снова я, с мыслями о тебе</figcaption><button type="button" aria-label="Открыть фотографию"></button></figure>
-    </div>
     <button data-go="hug">Дальше ❤️</button>
   </section>
+
 
   <section id="hug">
     <h2>Жаль, что сейчас я не могу просто обнять тебя. Поэтому оставлю тебе кое-что…</h2>
@@ -424,19 +387,6 @@ addEventListener("resize", resize);
 resize();
 if (!still) requestAnimationFrame(draw);
 
-// Просмотр фотографий по нажатию
-const viewer = $("photoViewer"), viewerImage = $("viewerImage");
-document.querySelectorAll(".gallery figure").forEach(figure => {
-  figure.querySelector("button").addEventListener("click", () => {
-    viewerImage.src = figure.querySelector("img").src;
-    viewerImage.alt = figure.querySelector("img").alt;
-    viewer.classList.add("open");
-  });
-});
-function closeViewer(){ viewer.classList.remove("open"); viewerImage.removeAttribute("src"); }
-$("closeViewer").addEventListener("click", closeViewer);
-viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
 </script>
 </body>
 </html>
