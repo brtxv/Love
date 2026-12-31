@@ -73,11 +73,18 @@ video{display:block;width:100%;max-height:62vh}
 #note{margin-top:18px;font-size:1.15rem}
 .sign{font-family:"Marck Script",cursive;font-size:2.2rem;color:var(--glow);margin-top:64px}
 
+#musicToggle{position:fixed;z-index:5;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+  width:48px;height:48px;min-height:48px;margin:0;padding:0;border:1px solid rgba(243,217,164,.42);border-radius:50%;
+  display:grid;place-items:center;background:rgba(9,15,39,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 0 24px rgba(120,145,255,.16);font:1.15rem system-ui,sans-serif;color:var(--glow)}
+#musicToggle:active{transform:scale(.94)}
+#musicToggle[aria-pressed="true"]{box-shadow:0 0 25px rgba(243,217,164,.28)}
 @media (prefers-reduced-motion:reduce){.pair,.pair i{animation:none}.l{filter:none;transform:none}}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
+<button id="musicToggle" type="button" aria-label="Включить музыку" aria-pressed="false" title="Музыка">♫</button>
 <main>
   <section id="start">
     <div class="pair" aria-hidden="true"><i></i><i></i></div>
@@ -161,10 +168,94 @@ let current = $("start"), busy = false, timer;
 current.classList.add("on");
 requestAnimationFrame(() => current.classList.add("show"));
 
+// Нежная фоновая мелодия создаётся прямо в браузере — отдельный MP3 не нужен.
+// Звук запускается только после первого нажатия, чтобы соответствовать ограничениям iPhone.
+let audioContext = null, musicBus = null, musicEnabled = false, melodyTimer = null, melodyStep = 0;
+const musicButton = $("musicToggle");
+const melody = [
+  [440, 523.25, 659.25], [392, 493.88, 587.33], [349.23, 440, 523.25], [392, 493.88, 587.33],
+  [329.63, 392, 493.88], [392, 493.88, 587.33], [349.23, 440, 523.25], [293.66, 392, 493.88]
+];
+function setMusicButton() {
+  musicButton.setAttribute("aria-pressed", String(musicEnabled));
+  musicButton.setAttribute("aria-label", musicEnabled ? "Выключить музыку" : "Включить музыку");
+  musicButton.textContent = musicEnabled ? "♫" : "♪";
+}
+function playSoftNote(freq, when, length, volume) {
+  if (!audioContext || !musicBus) return;
+  const osc = audioContext.createOscillator();
+  const overtone = audioContext.createOscillator();
+  const amp = audioContext.createGain();
+  const tone = audioContext.createGain();
+  osc.type = "sine";
+  overtone.type = "triangle";
+  osc.frequency.setValueAtTime(freq, when);
+  overtone.frequency.setValueAtTime(freq * 2.01, when);
+  tone.gain.setValueAtTime(0.16, when);
+  amp.gain.setValueAtTime(0.0001, when);
+  amp.gain.exponentialRampToValueAtTime(volume, when + 0.045);
+  amp.gain.exponentialRampToValueAtTime(0.0001, when + length);
+  osc.connect(tone); overtone.connect(tone); tone.connect(amp); amp.connect(musicBus);
+  osc.start(when); overtone.start(when);
+  osc.stop(when + length + 0.03); overtone.stop(when + length + 0.03);
+  osc.onended = () => { osc.disconnect(); overtone.disconnect(); tone.disconnect(); amp.disconnect(); };
+}
+function scheduleMelody() {
+  if (!audioContext || !musicEnabled) return;
+  const chord = melody[melodyStep % melody.length];
+  const now = audioContext.currentTime + 0.06;
+  // Тихие аккорды и редкие верхние ноты — спокойная, ненавязчивая атмосфера.
+  playSoftNote(chord[0] / 2, now, 2.7, 0.018);
+  playSoftNote(chord[0], now, 2.1, 0.026);
+  playSoftNote(chord[1], now + 0.12, 2.0, 0.018);
+  playSoftNote(chord[2], now + 0.28, 2.4, 0.014);
+  if (melodyStep % 2 === 0) playSoftNote(chord[2] * 2, now + 0.55, 1.5, 0.008);
+  melodyStep++;
+  melodyTimer = setTimeout(scheduleMelody, 2200);
+}
+async function startMusic() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) { musicButton.title = "Этот браузер не поддерживает фоновую музыку"; return; }
+  try {
+    if (!audioContext) {
+      audioContext = new AudioCtx();
+      musicBus = audioContext.createGain();
+      musicBus.gain.value = 0.0001;
+      musicBus.connect(audioContext.destination);
+    }
+    await audioContext.resume();
+    musicEnabled = true;
+    if (video.paused) musicBus.gain.setTargetAtTime(0.34, audioContext.currentTime, 1.8);
+    if (!melodyTimer) scheduleMelody();
+    setMusicButton();
+  } catch (e) {
+    musicEnabled = false;
+    setMusicButton();
+  }
+}
+function stopMusic() {
+  musicEnabled = false;
+  clearTimeout(melodyTimer); melodyTimer = null;
+  if (audioContext && musicBus) musicBus.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.45);
+  setMusicButton();
+}
+function pauseMusicForVideo() {
+  if (audioContext && musicBus) musicBus.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.35);
+}
+function resumeMusicAfterVideo() {
+  if (musicEnabled && audioContext && musicBus) musicBus.gain.setTargetAtTime(0.34, audioContext.currentTime, 1.5);
+}
+musicButton.addEventListener("click", () => musicEnabled ? stopMusic() : startMusic());
+video.addEventListener("play", pauseMusicForVideo);
+video.addEventListener("pause", () => { if (current.id !== "cinema") resumeMusicAfterVideo(); });
+
 function go(id) {
   if (busy) return;
   busy = true;
-  video.pause();
+  if (id !== "cinema") {
+    video.pause();
+    resumeMusicAfterVideo();
+  }
   current.classList.remove("show");
   setTimeout(() => {
     current.classList.remove("on");
@@ -181,7 +272,10 @@ function go(id) {
     }
   }, 1200);
 }
-document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+  if (b.dataset.go === "confess" && !musicEnabled) startMusic();
+  go(b.dataset.go);
+});
 
 function finish() {
   $("wish").classList.add("show");
@@ -189,11 +283,13 @@ function finish() {
 }
 function videoError() {
   $("note").textContent = "Видео не загрузилось. Проверь интернет и открой страницу ещё раз.";
+  resumeMusicAfterVideo();
   finish();
 }
 video.onended = () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
+  resumeMusicAfterVideo();
   finish();
 };
 video.onerror = videoError;
@@ -204,7 +300,10 @@ $("watch").onclick = () => {
   else {
     video.currentTime = 0;
     // запуск прямо по нажатию, иначе телефон может заблокировать звук
-    video.play().catch(() => $("note").textContent = "Нажми ▶ на видео");
+    video.play().catch(() => {
+      $("note").textContent = "Нажми ▶ на видео";
+      resumeMusicAfterVideo();
+    });
   }
   go("cinema");
 };
